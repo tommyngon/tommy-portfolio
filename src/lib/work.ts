@@ -107,7 +107,7 @@ export const PROJECTS: Project[] = [
       { label: "Status", value: "Ongoing" },
       { label: "Type", value: "Clothing and products" },
     ],
-    outcome: "Made by hand, in small numbers",
+    outcome: "Made by hand, in very small numbers",
     cover: {
       src: "/work/artefakt-weave-sheet.webp",
       alt: "artefakt archive: the logo in white over a hand-drawn woven pattern in red, blue and teal",
@@ -124,7 +124,10 @@ export const PROJECTS: Project[] = [
     slug: "huskelappen",
     title: "Huskelappen",
     summary: "An application.",
-    specs: [{ label: "Type", value: "Application" }],
+    specs: [
+      { label: "Type", value: "Application" },
+      { label: "Status", value: "Deploying soon" },
+    ],
     outcome: "More soon.",
     cover: {
       src: "/work/huskelappen-sheet.webp",

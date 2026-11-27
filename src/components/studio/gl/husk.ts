@@ -2,8 +2,11 @@
 // texture each frame. The app's mark, four translucent rounded diamonds, built as thin
 // sheets of coloured glass: parallel, turned a little towards the light, standing in a row
 // that recedes to the right. At rest they line up into the flat logo (tops level, each one a
-// touch smaller than the one before); hover() opens the gaps between them, so the depth
-// shows. The wordmark is the sheet's `mark` layer.
+// touch smaller than the one before). A mouse near one card lifts that card alone a little
+// out of the row, towards the viewer, its shadow falling further and softer on the paper,
+// and turns it a hair towards the pointer; the rest hold their places. Every move is a
+// damped spring, so a hand-off from card to card never jumps in place or speed. The
+// wordmark is the sheet's `mark` layer.
 import { HANDHELD_SCALE, handheld } from "./handheld";
 import type { LiveSource } from "./seam";
 
@@ -29,11 +32,10 @@ const TILT = 0.56;
 const AXIS = -0.49;
 const THICK = 5; // seen as a thin edge along the lower right sides
 
-// The row: card i (0 = blue, at the front) is centred on MID + (i - 1.5) * spread * STEP.
+// The row: card i (0 = blue, at the front) is centred on MID + (i - 1.5) * STEP.
 const STEP_X = 24.5;
 const STEP_Z = 52;
 const MID_Z = F;
-const SPREAD = 1.7; // the gaps on hover, relative to rest
 
 // The paper behind the row takes a soft shadow from each card, falling down and to the
 // right; the further a card stands from the paper, the further and softer its shadow.
@@ -47,7 +49,23 @@ const SHADOW_INK = "rgba(52, 66, 140, 1)";
 // half of each sheet's colour is laid over, half added (order-free, like light).
 const MIX = 0.5;
 
-const MOVE = 0.6; // seconds to spread or settle
+// A lifted card (sheet units): towards the viewer by under half a step, so the row keeps
+// its order, and up off the line of the tops. Its shadow is cast as if it stood this much
+// further from the paper. Its neighbours stir in sympathy, barely.
+const LIFT_Z = 22;
+const LIFT_Y = 10;
+const LIFT_SHADOW = 150;
+const NEIGHBOUR = 0.08;
+const LEAN = 3.5; // the most the lifted card drifts towards the pointer
+const TURN = 0.028; // and turns towards it, radians
+const REACH = 1.3; // the pointer wakes a card within this many card-halves of its centre
+const KEEP = 0.88; // the card already lifted wins a near tie, so no flicker between two
+
+// One spring for all of it: slightly under critical (zeta 0.8), settling in about 0.55 s.
+const OMEGA = 9.5;
+const ZETA = 0.8;
+const SUB = 1 / 240; // integration step, s
+
 const MIN_FRAME = 1 / 90; // on high refresh screens, re-upload about every other frame
 
 type Pt = readonly [number, number];
@@ -139,8 +157,8 @@ const LEFT = -Math.min(...SCREEN.map((p) => p[0]));
 const RIGHT = Math.max(...SCREEN.map((p) => p[0]));
 
 // Rest layout: the cards' centres hang TOP below the eye, so every top corner is at eye level.
-const depth = (i: number, spread: number) => MID_Z + (i - 1.5) * spread * STEP_Z;
-const S0 = F / depth(0, 1), S3 = F / depth(3, 1);
+const depth = (i: number) => MID_Z + (i - 1.5) * STEP_Z;
+const S0 = F / depth(0), S3 = F / depth(3);
 const MID_X = -(S3 * (RIGHT + 1.5 * STEP_X) - S0 * (LEFT + 1.5 * STEP_X)) / (S0 + S3);
 const EYE_Y = LOGO_Y - (S0 * (TOP + BOTTOM)) / 2;
 
@@ -152,19 +170,20 @@ const EDGE: Pt = (() => {
   return [(A22 * ox - A12 * oy) / det, (-A21 * ox + A11 * oy) / det];
 })();
 
-// Where the cards can be, at rest and spread, with room for their edges (sheet units).
+// Where the cards can be, at rest and lifted (with room for an overshoot, the lean and the
+// turn), with room for their edges (sheet units).
 const GLASS = (() => {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const spread of [1, SPREAD])
+  for (const l of [0, 1.15])
     for (let i = 0; i < 4; i++) {
-      const s = F / depth(i, spread);
-      const x = EYE_X + s * (MID_X + (i - 1.5) * spread * STEP_X), y = EYE_Y + s * TOP;
-      x0 = Math.min(x0, x - s * LEFT);
-      x1 = Math.max(x1, x + s * RIGHT);
-      y0 = Math.min(y0, y - s * TOP);
-      y1 = Math.max(y1, y + s * BOTTOM);
+      const s = F / (depth(i) - LIFT_Z * l);
+      const x = EYE_X + s * (MID_X + (i - 1.5) * STEP_X), y = EYE_Y + s * TOP - LIFT_Y * l;
+      x0 = Math.min(x0, x - s * LEFT - LEAN);
+      x1 = Math.max(x1, x + s * RIGHT + LEAN);
+      y0 = Math.min(y0, y - s * TOP - LEAN);
+      y1 = Math.max(y1, y + s * BOTTOM + LEAN);
     }
-  return { x: x0 - 8, y: y0 - 8, w: x1 - x0 + 16, h: y1 - y0 + 16 };
+  return { x: x0 - 12, y: y0 - 12, w: x1 - x0 + 24, h: y1 - y0 + 24 };
 })();
 
 function edgePath(): Path2D {
@@ -218,13 +237,19 @@ function rimPath(): Path2D {
   return path;
 }
 
-const easeState = (from: number, vel: number, to: number, dur: number, u: number): [number, number] => {
-  // cubic Hermite from (from, vel) to (to, 0): no jump in place or speed when interrupted
-  const u2 = u * u, u3 = u2 * u;
-  const p = (2 * u3 - 3 * u2 + 1) * from + (u3 - 2 * u2 + u) * dur * vel + (3 * u2 - 2 * u3) * to;
-  const v = ((6 * u2 - 6 * u) * from + (3 * u2 - 4 * u + 1) * dur * vel + (6 * u - 6 * u2) * to) / dur;
-  return [p, v];
-};
+// The cards' places at rest, and the inverse of the card's plane map, for finding the card
+// under the pointer. The hit test uses the rest places, so a lifted card never runs away
+// from the pointer that lifted it.
+const REST = [0, 1, 2, 3].map((i) => {
+  const s = F / depth(i);
+  return { s, x: EYE_X + s * (MID_X + (i - 1.5) * STEP_X), y: EYE_Y + s * TOP };
+});
+const DET = A11 * A22 - A12 * A21;
+const B11 = A22 / DET, B12 = -A12 / DET, B21 = -A21 / DET, B22 = A11 / DET;
+
+// A damped spring per animated value, its target set from outside.
+type Spring = { p: number; v: number; to: number };
+const spring = (): Spring => ({ p: 0, v: 0, to: 0 });
 
 export class HuskSource implements LiveSource {
   readonly canvas: HTMLCanvasElement;
@@ -232,7 +257,6 @@ export class HuskSource implements LiveSource {
   private disposed = false;
   private first = true;
   private last = -1;
-  private drawn = -1;
 
   private face = facePath(HALF, ROUND);
   private outside = outsidePath(this.face);
@@ -242,18 +266,20 @@ export class HuskSource implements LiveSource {
   private fills: CanvasGradient[];
   private sheen: CanvasGradient;
   private shadow: HTMLCanvasElement | null;
-  private s = [0, 0, 0, 0]; // per card this frame: scale, and centre on the sheet
+  private s = [0, 0, 0, 0]; // per card this frame: scale, centre on the sheet, turn
   private x = [0, 0, 0, 0];
   private y = [0, 0, 0, 0];
+  private r = [0, 0, 0, 0];
 
-  // hover: a move from (from, vel) at t0 towards `to`, over `dur` seconds
-  private want = 0;
-  private pending = false;
-  private from = 0;
-  private vel = 0;
-  private to = 0;
-  private t0 = 0;
-  private dur = 0;
+  // per card: how far lifted (0..1), its drift towards the pointer (sheet units), its turn
+  private lift = [spring(), spring(), spring(), spring()];
+  private dx = [spring(), spring(), spring(), spring()];
+  private dy = [spring(), spring(), spring(), spring()];
+  private turn = [spring(), spring(), spring(), spring()];
+  private springs = [...this.lift, ...this.dx, ...this.dy, ...this.turn];
+  private active = -1; // the card the pointer is at, or -1
+  private stepped = -1; // time the springs were last advanced to
+  private still = matchMedia("(prefers-reduced-motion: reduce)");
 
   private constructor(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
     this.canvas = canvas;
@@ -311,45 +337,78 @@ export class HuskSource implements LiveSource {
     return c;
   }
 
-  hover(on: boolean): void {
-    const want = on ? 1 : 0;
-    if (want === this.want) return;
-    this.want = want;
-    this.pending = true;
+  // at: where the mouse is on the picture (0..1 across), or null once it has left.
+  pointer(at: readonly [number, number] | null): void {
+    let best = -1, bestD = REACH, lx = 0, ly = 0;
+    if (at && !this.still.matches) {
+      const px = at[0] * SHEET_W, py = (at[1] * this.canvas.height * SHEET_W) / this.canvas.width;
+      // the pointer in each card's own plane: its distance from the centre, in card-halves
+      // (|x| + |y| is 1 on the diamond's outline), the card already lifted favoured a little
+      for (let i = 0; i < 4; i++) {
+        const { s, x, y } = REST[i];
+        const ox = (px - x) / s, oy = (py - y) / s;
+        const u = B11 * ox + B12 * oy, v = B21 * ox + B22 * oy;
+        const d = ((Math.abs(u) + Math.abs(v)) / HALF) * (i === this.active ? KEEP : 1);
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+          lx = ox;
+          ly = oy;
+        }
+      }
+    }
+    this.active = best;
+    for (let i = 0; i < 4; i++) {
+      const on = i === best;
+      this.lift[i].to = on ? 1 : best >= 0 && Math.abs(i - best) === 1 ? NEIGHBOUR : 0;
+      // towards the pointer, eased off at the edge of the card so it stays a lean, not a chase
+      const pull = (q: number) => LEAN * Math.tanh(q / (HALF * 0.9));
+      this.dx[i].to = on ? pull(lx) : 0;
+      this.dy[i].to = on ? pull(ly) : 0;
+      this.turn[i].to = on ? TURN * Math.tanh(lx / HALF) : 0;
+    }
   }
 
-  private state(t: number): [number, number] {
-    if (this.pending) {
-      this.pending = false;
-      const [p, v] = this.state(t);
-      this.from = p;
-      this.vel = v;
-      this.to = this.want;
-      this.t0 = t;
-      this.dur = MOVE * (0.5 + 0.5 * Math.min(1, Math.abs(this.to - p)));
+  // Advance every spring to time t (semi-implicit Euler in small steps); true while any moves.
+  private step(t: number): boolean {
+    const dt = this.stepped < 0 ? 0 : Math.min(0.1, Math.max(0, t - this.stepped));
+    this.stepped = t;
+    const k = OMEGA * OMEGA, c = 2 * ZETA * OMEGA;
+    let moving = false;
+    for (const sp of this.springs) {
+      if (sp.p === sp.to && sp.v === 0) continue;
+      for (let left = dt; left > 1e-9; left -= SUB) {
+        const h = Math.min(SUB, left);
+        sp.v += (k * (sp.to - sp.p) - c * sp.v) * h;
+        sp.p += sp.v * h;
+      }
+      // settled: land exactly on the target (at rest, exactly the still)
+      if (Math.abs(sp.p - sp.to) < 1e-4 && Math.abs(sp.v) < 1e-3) {
+        sp.p = sp.to;
+        sp.v = 0;
+      } else moving = true;
     }
-    const u = this.dur > 0 ? (t - this.t0) / this.dur : 1;
-    if (u >= 1) return [this.to, 0];
-    if (u <= 0) return [this.from, this.vel];
-    return easeState(this.from, this.vel, this.to, this.dur, u);
+    return moving;
   }
 
   changed(timeSec: number): boolean {
-    const p = this.state(timeSec)[0];
     if (this.first) {
       this.first = false;
+      this.step(timeSec);
       return true;
     }
     if (timeSec - this.last < MIN_FRAME) return false;
-    return Math.abs(p - this.drawn) > 1e-4;
+    const moving = this.step(timeSec);
+    return moving || this.springs.some((sp, j) => sp.p !== this.drawn[j]);
   }
+
+  private drawn: number[] = new Array(16).fill(NaN);
 
   render(timeSec: number): void {
     if (this.disposed) return;
-    const p = this.state(timeSec)[0];
-    this.drawn = p;
+    if (timeSec !== this.stepped) this.step(timeSec);
+    this.springs.forEach((sp, j) => (this.drawn[j] = sp.p));
     this.last = timeSec;
-    const spread = 1 + (SPREAD - 1) * p;
 
     const { ctx, canvas } = this;
     const k = canvas.width / SHEET_W;
@@ -358,18 +417,23 @@ export class HuskSource implements LiveSource {
     ctx.fillStyle = BG;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    const { s, x, y } = this;
+    const { s, x, y, r } = this;
+    const z = [0, 0, 0, 0];
     for (let i = 0; i < 4; i++) {
-      const z = depth(i, spread);
-      s[i] = F / z;
-      x[i] = EYE_X + s[i] * (MID_X + (i - 1.5) * spread * STEP_X);
-      y[i] = EYE_Y + s[i] * TOP;
+      const l = this.lift[i].p;
+      z[i] = depth(i) - LIFT_Z * l;
+      s[i] = F / z[i];
+      x[i] = EYE_X + s[i] * (MID_X + (i - 1.5) * STEP_X) + this.dx[i].p;
+      y[i] = EYE_Y + s[i] * TOP - LIFT_Y * l + this.dy[i].p;
+      r[i] = this.turn[i].p;
     }
 
-    const place = (i: number) => {
-      const m = k * s[i];
-      ctx.setTransform(m * A11, m * A21, m * A12, m * A22, k * x[i], k * y[i]);
+    // the card's plane map, turned by r in the picture
+    const set = (g: CanvasRenderingContext2D, i: number, ox: number, oy: number) => {
+      const m = k * s[i], c = Math.cos(r[i]), sn = Math.sin(r[i]);
+      g.setTransform(m * (c * A11 - sn * A21), m * (sn * A11 + c * A21), m * (c * A12 - sn * A22), m * (sn * A12 + c * A22), k * x[i] - ox, k * y[i] - oy);
     };
+    const place = (i: number) => set(ctx, i, 0, 0);
 
     // Shadows only where the paper shows between and around the cards: seen through the
     // glass they would only dull its colours.
@@ -382,13 +446,21 @@ export class HuskSource implements LiveSource {
       }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       for (let i = 0; i < 4; i++) {
-        const d = PAPER_Z - depth(i, spread);
+        // lifted, the card stands further from the paper: its shadow falls further, wider, fainter
+        const d = PAPER_Z - z[i] + LIFT_SHADOW * this.lift[i].p;
         const grow = s[i] * (0.96 + d / 2600);
         const w = shadow.width * grow, h = shadow.height * grow;
         const cx = (x[i] + d * SHADOW_DX) * k, cy = (y[i] + d * SHADOW_DY) * k;
         const ox = (LEFT + SHADOW_BLUR * 3) * k * grow, oy = (TOP + SHADOW_BLUR * 3) * k * grow;
-        ctx.globalAlpha = LOOKS[i].shadow * (1.25 - d / 1200);
-        ctx.drawImage(shadow, cx - ox, cy - oy, w, h);
+        ctx.globalAlpha = LOOKS[i].shadow * Math.max(0, 1.25 - d / 1200);
+        if (r[i] === 0) {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.drawImage(shadow, cx - ox, cy - oy, w, h);
+        } else {
+          const c = Math.cos(r[i]), sn = Math.sin(r[i]);
+          ctx.setTransform(c, sn, -sn, c, cx, cy);
+          ctx.drawImage(shadow, -ox, -oy, w, h);
+        }
       }
       ctx.restore();
     }
@@ -408,8 +480,7 @@ export class HuskSource implements LiveSource {
       glass.setTransform(1, 0, 0, 1, 0, 0);
       glass.clearRect(0, 0, glass.canvas.width, glass.canvas.height);
       for (let i = 0; i < 4; i++) {
-        const m = k * s[i];
-        glass.setTransform(m * A11, m * A21, m * A12, m * A22, k * x[i] - ox, k * y[i] - oy);
+        set(glass, i, ox, oy);
         glass.fillStyle = this.fills[i];
         glass.globalCompositeOperation = "source-over";
         glass.globalAlpha = 1 - MIX;

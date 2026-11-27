@@ -17,6 +17,9 @@ export type LiveSource = {
   dispose(): void;
   changed?(timeSec: number): boolean;
   hover?(on: boolean): void; // the pointer is over the sheet (or no longer)
+  // A mouse over the sheet, where it falls on the picture (0..1 across the canvas, the bend
+  // undone), every drawn frame while it stays; null once it leaves. Not for touch.
+  pointer?(at: readonly [number, number] | null): void;
 };
 export type SeamEntry = { el: HTMLImageElement; wrap: HTMLElement; live?: () => LiveSource | null; mark?: string; trip?: string };
 
@@ -139,6 +142,9 @@ type Slot = {
   readyAt: number;
   lift: number;
   hover: boolean;
+  mouse: boolean; // a mouse is over the sheet, at (px, py) in client px
+  px: number;
+  py: number;
   trip: boolean; // the texture is the plain `trip` picture: warp it
   w: number; // the texture's size, for the cover crop
   h: number;
@@ -297,9 +303,28 @@ export class SeamRenderer {
     const r = entry.el.getBoundingClientRect();
     const keepDom = r.bottom > 0 && r.top < window.innerHeight;
     if (!keepDom) entry.el.style.opacity = "0";
-    this.slots.push({ entry, source: null, tex: null, markTex: null, wanted: false, near: false, keepDom, readyAt: 0, lift: 0, hover: false, trip: false, w: 1, h: 1 });
-    entry.wrap.addEventListener("pointerenter", () => this.setHover(entry, true));
-    entry.wrap.addEventListener("pointerleave", () => this.setHover(entry, false));
+    this.slots.push({ entry, source: null, tex: null, markTex: null, wanted: false, near: false, keepDom, readyAt: 0, lift: 0, hover: false, mouse: false, px: 0, py: 0, trip: false, w: 1, h: 1 });
+    const track = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const s = this.slots.find((x) => x.entry === entry);
+      if (!s) return;
+      s.mouse = true;
+      s.px = e.clientX;
+      s.py = e.clientY;
+    };
+    entry.wrap.addEventListener("pointerenter", (e) => {
+      this.setHover(entry, true);
+      track(e);
+    });
+    entry.wrap.addEventListener("pointermove", track);
+    entry.wrap.addEventListener("pointerleave", () => {
+      this.setHover(entry, false);
+      const s = this.slots.find((x) => x.entry === entry);
+      if (s?.mouse) {
+        s.mouse = false;
+        s.source?.pointer?.(null);
+      }
+    });
     this.io.observe(entry.wrap);
     this.view.observe(entry.wrap);
   }
@@ -529,24 +554,69 @@ export class SeamRenderer {
       gl.bindTexture(gl.TEXTURE_2D, s.markTex ?? this.noMark);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, s.tex);
+      // object-fit: cover — crop the longer side of the texture to the box's aspect
+      const ia = s.w / s.h, ba = r.width / r.height;
+      const sx = ia > ba ? ba / ia : 1, sy = ia > ba ? 1 : ia / ba;
       const live = s.source;
+      const seed = (i * 0.618034) % 1;
+      if (live?.pointer && s.mouse) {
+        const [u, v] = this.unbend(s.px, s.py, r, vw, vh, now / 1000, seed, s.lift);
+        live.pointer([u * sx + (1 - sx) / 2, v * sy + (1 - sy) / 2]);
+      }
       if (live && (!live.changed || live.changed(now / 1000))) {
         live.render(now / 1000);
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, live.canvas);
       }
       gl.uniform4f(this.loc.u_rect, r.left, r.top, r.width, r.height);
-      // object-fit: cover — crop the longer side of the texture to the box's aspect
-      const ia = s.w / s.h, ba = r.width / r.height;
-      const sx = ia > ba ? ba / ia : 1, sy = ia > ba ? 1 : ia / ba;
       gl.uniform4f(this.loc.u_crop, sx, sy, (1 - sx) / 2, (1 - sy) / 2);
-      s.lift += ((s.hover ? 1 : 0) - s.lift) * Math.min(1, dt * 6);
+      // a source that answers the pointer itself (its own hover) keeps the paper still
+      s.lift += ((s.hover && !live?.pointer ? 1 : 0) - s.lift) * Math.min(1, dt * 6);
       gl.uniform1f(this.loc.u_lift, s.lift);
       gl.uniform1f(this.loc.u_fade, fade);
-      gl.uniform1f(this.loc.u_seed, ((i * 0.618034) % 1));
+      gl.uniform1f(this.loc.u_seed, seed);
       gl.uniform1f(this.loc.u_trip, s.trip ? 1 : 0);
       gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0);
     }
   };
+
+  // VERT's placement of a point of the sheet (its own uv) on the screen, client px, and
+  // its inverse by a few Newton steps: where a pointer at (cx, cy) falls on the sheet.
+  private bend(qx: number, qy: number, r: DOMRect, vw: number, vh: number, time: number, seed: number, lift: number): [number, number] {
+    const energy = Math.abs(this.amt);
+    let px = r.left + (qx - 0.5) * r.width * (1 + 0.015 * lift) + r.width * 0.5;
+    let py = r.top + (qy - 0.5) * r.height * (1 + 0.015 * lift) + r.height * 0.5;
+    const horizon = vh * 0.46;
+    const t = (py - horizon) / vh;
+    let z: number;
+    if (t < 0) {
+      const k = 1.1 + 0.6 * energy, rad = vh / k, th = Math.max(t * k, -1.5);
+      py = horizon + rad * Math.sin(th);
+      z = -rad * (1 - Math.cos(th));
+    } else z = t * t * vh * (0.35 + 0.5 * energy);
+    const side = qx * 2 - 1;
+    const wob = Math.sin(qy * 3.6 + seed * 6.283 + time * 0.35) + 0.45 * Math.sin(qy * 7.1 - seed * 3.1);
+    px += side * side * side * wob * (0.04 + 0.07 * energy) * r.width * (0.6 + 0.4 * Math.sign(side) * Math.sin(seed * 12));
+    py += (qx - 0.5) * Math.sin(seed * 9) * (6 + 22 * energy) * (1 - 1.6 * qy);
+    const f = 1600 / (1600 - z);
+    return [vw * 0.5 + (px - vw * 0.5) * f, py];
+  }
+
+  private unbend(cx: number, cy: number, r: DOMRect, vw: number, vh: number, time: number, seed: number, lift: number): [number, number] {
+    let qx = (cx - r.left) / r.width, qy = (cy - r.top) / r.height;
+    const h = 1e-3;
+    for (let n = 0; n < 4; n++) {
+      const [x, y] = this.bend(qx, qy, r, vw, vh, time, seed, lift);
+      const [xu, yu] = this.bend(qx + h, qy, r, vw, vh, time, seed, lift);
+      const [xv, yv] = this.bend(qx, qy + h, r, vw, vh, time, seed, lift);
+      const a = (xu - x) / h, b = (xv - x) / h, c = (yu - y) / h, d = (yv - y) / h;
+      const det = a * d - b * c;
+      if (!det) break;
+      const ex = cx - x, ey = cy - y;
+      qx += (d * ex - b * ey) / det;
+      qy += (-c * ex + a * ey) / det;
+    }
+    return [qx, qy];
+  }
 
   dispose() {
     this.disposed = true;

@@ -44,7 +44,7 @@
 }
 .spec {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: var(--gap);
   margin: 0;
 }
@@ -134,7 +134,7 @@
     width: var(--column-w);
   }
   .spec {
-    grid-template-columns: 9em 1fr;
+    grid-template-columns: 9em minmax(0, 1fr);
   }
   .meta {
     width: calc(100% - 2 * var(--gutter) - 12em);
@@ -158,7 +158,7 @@
     width: calc(100% - 2 * var(--gutter));
   }
   .spec {
-    grid-template-columns: 7em 1fr;
+    grid-template-columns: 7em minmax(0, 1fr);
   }
   .spacer {
     height: 70svh;

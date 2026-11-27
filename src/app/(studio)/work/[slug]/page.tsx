@@ -37,12 +37,12 @@ const NO: Record<string, string> = {
   Lessons: "Leksjoner",
   Modes: "Moduser",
   "Tetris skill trainer": "Tetris-ferdighetstrener",
-  "20 lessons in 4 tiers, 208 validated scenarios": "20 leksjoner i 4 nivåer, 208 validerte scenarioer",
+  "20 lessons in 4 tiers, 208 validated scenarios": "20 leksjoner, 4 nivåer, 208 testede scenarier",
   "Watch, Guided, Practice, Challenge and Free Play with an engine coach":
     "Se, Veiledet, Øv, Utfordring og fritt spill med en motor-coach",
   "Vanilla JavaScript on a canvas — no framework, with its own SRS engine":
     "Ren JavaScript på et canvas — uten rammeverk, med egen SRS-motor",
-  "React and TypeScript, installable as an app": "React og TypeScript, kan installeres som app",
+  "React and TypeScript, installable as an app": "React og TypeScript, installerbar som app",
   "Training logger": "Treningslogg",
   "A browser Tetris skill trainer: pick a skill, see the target placement and exact keys, practice it, and get an explanation of why.":
     "En Tetris-trener i nettleseren: velg en ferdighet, se målplasseringen og de nøyaktige tastene, øv på den, og få forklart hvorfor.",

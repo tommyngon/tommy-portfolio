@@ -84,7 +84,7 @@ export const PROJECTS: Project[] = [
     summary: "A strength-training logger: pick a body part, roll the dials, log the set, and follow your progress over time.",
     specs: [
       { label: "Started", value: "2026" },
-      { label: "Status", value: "In development" },
+      { label: "Status", value: "Ongoing" },
       { label: "Built with", value: "React and TypeScript, installable as an app" },
       { label: "Type", value: "Training logger" },
     ],

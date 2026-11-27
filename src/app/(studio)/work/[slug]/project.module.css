@@ -90,10 +90,6 @@
 .meta p {
   margin: 0;
 }
-.credit {
-  margin-top: 0.8em !important;
-  color: var(--c-muted);
-}
 .link,
 .next {
   display: block;
@@ -120,6 +116,23 @@
   bottom: var(--gutter);
 }
 
+/* tablets: title, specs and summary line up with the (wider) column instead of the desktop grid */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .hero {
+    margin-left: calc((100% - var(--column-w)) / 2);
+    width: var(--column-w);
+  }
+  .summary {
+    left: calc((100% - var(--column-w)) / 2);
+    width: var(--column-w);
+  }
+  .spec {
+    grid-template-columns: 9em 1fr;
+  }
+  .meta {
+    width: calc(100% - 2 * var(--gutter) - 12em);
+  }
+}
 @media (max-width: 640px) {
   .hero {
     margin-left: var(--gutter);
@@ -131,12 +144,16 @@
   .spacer {
     height: 70svh;
   }
+  /* a full screen, as on the larger layouts, so it covers the held title and the last sheet */
   .end {
     display: flex;
     flex-direction: column;
-    gap: 40px;
-    min-height: 0;
-    padding: 12svh var(--gutter) var(--gutter);
+    gap: 32px;
+    min-height: 100svh;
+    padding: 33svh var(--gutter) calc(var(--gutter) * 2);
+  }
+  .next {
+    margin-top: auto;
   }
   .summary,
   .meta,
@@ -144,11 +161,29 @@
     position: static;
     width: auto;
   }
+  .next {
+    position: relative; /* in the flow, but the anchor for its touch hit area */
+    right: auto;
+    bottom: auto;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .back,
   .link,
   .next {
     transition: none;
+  }
+}
+/* touch: larger, invisible hit areas for back, the site link and next */
+@media (pointer: coarse) {
+  .link {
+    position: relative;
+  }
+  .back::after,
+  .link::after,
+  .next::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
   }
 }

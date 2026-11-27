@@ -54,10 +54,6 @@ const NO: Record<string, string> = {
   "An application.": "En applikasjon.",
   "Made by hand, in small numbers": "Laget for hånd, i små opplag",
   "More soon.": "Mer snart.",
-  "QBIKK, Trondheim, Norway": "QBIKK, Trondheim, Norge",
-  "Built for Tomatosharp": "Laget for Tomatosharp",
-  "Sewn by Tommy Ngo Nguyen in Trondheim, Norway": "Sydd av Tommy Ngo Nguyen i Trondheim, Norge",
-  "Tommy Ngo Nguyen, Trondheim, Norway": "Tommy Ngo Nguyen, Trondheim, Norge",
   "← Back": "← Tilbake",
   "Next project →": "Neste prosjekt →",
 };
@@ -74,7 +70,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   const index = PROJECTS.findIndex((p) => p.slug === slug);
   const next = PROJECTS[(index + 1) % PROJECTS.length];
-  const href = project.link?.href ?? (slug === "artefakt-archive" ? "/uniform" : "/work");
+  // artefakt archive's sheet leads nowhere for now: the clothing is not shown yet
+  const href = project.link?.href ?? (slug === "artefakt-archive" ? undefined : "/work");
   // only the sheet this project has on the home column, once; `images` stays in the data
   const items = project.cover ? [{ ...project.cover, href, caption: project.title }] : [];
 
@@ -114,12 +111,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <div className={`ui-caps ${styles.meta}`}>
               {project.link ? (
                 <a href={project.link.href} target="_blank" rel="noopener noreferrer" className={styles.link}>
-                  <T en={project.outcome} /> ↗
+                  <T en={project.outcome} />
                 </a>
               ) : (
                 <p><T en={project.outcome} /></p>
               )}
-              <p className={styles.credit}><T en={project.credit} /></p>
             </div>
           </>
         )}

@@ -19,8 +19,11 @@ export default function Header() {
   useEffect(() => {
     const sheet = document.querySelector(".sheet");
     if (!sheet) return;
-    const io = new IntersectionObserver(([e]) => setOverSheet(e.intersectionRatio > 0.15), {
-      threshold: [0, 0.15, 0.3],
+    // On phones and tablets the statement fills the last fifth of the sheet, right where the
+    // bar's labels sit: the bar waits until the sheet has all but gone.
+    const limit = window.matchMedia("(max-width: 1024px)").matches ? 0.03 : 0.15;
+    const io = new IntersectionObserver(([e]) => setOverSheet(e.intersectionRatio > limit), {
+      threshold: [0, 0.03, 0.15, 0.3],
     });
     io.observe(sheet);
     return () => io.disconnect();

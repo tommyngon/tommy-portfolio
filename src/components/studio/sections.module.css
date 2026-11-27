@@ -137,23 +137,78 @@
 .selected a:hover,
 .selected a:focus-visible { text-decoration: underline; outline: none; }
 
+/* touch has no hover to turn a name ink, so the index reads as ink from the start */
+@media (hover: none) {
+  .index a { color: var(--c-ink); }
+}
+/* tablets: the serif block lines up with the (wider) column, the index takes the left half,
+   the footer runs on three columns instead of the desktop six */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .hero { margin-left: calc((100% - var(--column-w)) / 2); }
+  .index {
+    width: calc(50% - var(--gutter));
+    gap: 0.3em 0.8em;
+  }
+  .footer {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-top: 20px;
+  }
+  .footA { grid-column: 1; }
+  .footB { grid-column: 2; }
+  .footC { grid-column: 3; width: auto; }
+}
 @media (max-width: 640px) {
   /* in the flow here, but still layer 1: in front of the home page's pinned name */
   .hero {
     position: relative;
     z-index: 1;
+    top: auto; /* the sticky offset would push the block down onto the first sheet */
     height: auto;
     width: auto;
-    margin: calc(var(--header-h) + 16svh) var(--gutter) 0;
+    margin: calc(var(--header-h) + 14svh) var(--gutter) 0;
   }
-  .tab1 { left: 40%; }
-  .tab2 { padding-left: 40%; }
-  .page { padding-top: 0; }
-  .spacer { height: 14svh; }
-  .end { height: auto; padding: 12svh var(--gutter) 6svh; }
-  .index { position: static; width: auto; }
-  .footer { display: flex; flex-direction: column; gap: 12px; margin-top: 0; }
-  .footC { justify-self: auto; width: auto; }
-  .tail { height: 10svh; }
+  .tab1 { left: 36%; }
+  .tab2 { padding-left: 36%; }
+  /* the scrambling letters run wider than the settled ones: never let them widen the page */
+  .page { padding-top: 0; overflow-x: clip; }
+  .spacer { height: 12svh; }
+  .end { height: auto; padding: 14svh var(--gutter) 10svh; }
+  /* one name per line, each a comfortable tap target */
+  .index {
+    position: static;
+    width: auto;
+    flex-direction: column;
+    gap: 0;
+  }
+  .index a { display: block; padding: 6px 0; }
+  .footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px var(--gutter);
+    margin-top: 0;
+    padding: 24px var(--gutter) 28px;
+  }
+  .footA { grid-column: 1; }
+  .footB { grid-column: 2; }
+  .footC { grid-column: 1 / -1; justify-self: start; width: auto; }
+  .tail { height: 12svh; }
   .aboutHero { margin-top: calc(var(--header-h) + 8svh); }
+}
+/* phones turned sideways: the serif block holds higher, clear of the pinned name */
+@media (min-width: 641px) and (max-height: 500px) and (orientation: landscape) {
+  .page { padding-top: 16svh; }
+  .hero { top: 16svh; }
+}
+/* touch: larger, invisible hit areas for the small footer and index links */
+@media (pointer: coarse) {
+  .footer a,
+  .index a {
+    position: relative;
+  }
+  .footer a::after,
+  .index a::after {
+    content: "";
+    position: absolute;
+    inset: -3px -8px;
+  }
 }

@@ -10,7 +10,6 @@ export type Project = {
   summary: string;
   specs: { label: string; value: string }[];
   outcome: string; // bottom-left line (the reference's price line)
-  credit: string; // bottom-left small line (the reference's maker line)
   link?: { label: string; href: string };
   images?: WorkImage[]; // omitted until the project has pictures
   // the one sheet this project gets in the scrolling column; `live` swaps the still for an
@@ -33,7 +32,6 @@ export const PROJECTS: Project[] = [
       { label: "Type", value: "Startup" },
     ],
     outcome: "qbikk.com",
-    credit: "QBIKK, Trondheim, Norway",
     link: { label: "qbikk.com", href: "https://qbikk.com" },
     cover: { src: "/work/qbikk-sheet.webp", alt: "QBIKK: the wordmark over the AI orb", live: "orb", mark: "/work/qbikk-mark.webp" },
     images: [
@@ -53,7 +51,6 @@ export const PROJECTS: Project[] = [
       { label: "Type", value: "Onboarding site" },
     ],
     outcome: "tomatosharp-academy.vercel.app",
-    credit: "Built for Tomatosharp",
     link: { label: "Visit the site", href: "https://tomatosharp-academy.vercel.app/" },
     cover: { src: "/work/tomatosharp-sheet.webp", alt: "Tomatosharp Academy: logo over a Japanese knife on black leather" },
     images: [
@@ -73,7 +70,6 @@ export const PROJECTS: Project[] = [
       { label: "Built with", value: "Vanilla JavaScript on a canvas — no framework, with its own SRS engine" },
     ],
     outcome: "stackwise-tetris.vercel.app",
-    credit: "Tommy Ngo Nguyen, Trondheim, Norway",
     link: { label: "Visit the site", href: "https://stackwise-tetris.vercel.app" },
     cover: { src: "/work/stackwise-sheet.webp", alt: "Stackwise: isometric keyboard keycaps", live: "keys" },
     images: [
@@ -93,7 +89,6 @@ export const PROJECTS: Project[] = [
       { label: "Type", value: "Training logger" },
     ],
     outcome: "staerk.vercel.app",
-    credit: "Tommy Ngo Nguyen, Trondheim, Norway",
     link: { label: "Visit the site", href: "https://staerk.vercel.app" },
     cover: { src: "/work/staerk-dial-sheet.webp", alt: "Staerk: the wordmark in white inside the app's tick dial, on black", live: "dial", mark: "/work/staerk-mark.webp" },
     images: [
@@ -113,7 +108,6 @@ export const PROJECTS: Project[] = [
       { label: "Type", value: "Clothing and products" },
     ],
     outcome: "Made by hand, in small numbers",
-    credit: "Sewn by Tommy Ngo Nguyen in Trondheim, Norway",
     cover: {
       src: "/work/artefakt-weave-sheet.webp",
       alt: "artefakt archive: the logo in white over a hand-drawn woven pattern in red, blue and teal",
@@ -132,7 +126,6 @@ export const PROJECTS: Project[] = [
     summary: "An application.",
     specs: [{ label: "Type", value: "Application" }],
     outcome: "More soon.",
-    credit: "Tommy Ngo Nguyen, Trondheim, Norway",
     cover: {
       src: "/work/huskelappen-sheet.webp",
       alt: "Huskelappen: the app's four translucent diamonds above the name, on light blue",

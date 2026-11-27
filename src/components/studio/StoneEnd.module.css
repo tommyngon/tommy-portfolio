@@ -242,14 +242,42 @@
   transform: none !important;
 }
 
+/* tablets: a larger stone, the statement on the gutter, the footer on three columns */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .end {
+    --unit: min(17svh, 21vw);
+  }
+  .text {
+    left: var(--gutter);
+  }
+  .info {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .copy {
+    grid-column: 1;
+  }
+  .place {
+    grid-column: 2;
+  }
+  .contact {
+    grid-column: 3;
+  }
+  .top {
+    grid-column: 4;
+  }
+}
 @media (max-width: 640px) {
   .end {
     --unit: min(17svh, 29vw);
-    --stone-y: 44%;
+    /* under the statement (five lines from the header down) even on a short phone */
+    --stone-y: max(44%, calc(var(--header-h) + 3svh + 96px + var(--unit)));
   }
 
+  /* each printed line stays one line: on narrow phones the type steps down a little instead of
+     breaking a line and leaving a word on its own */
   .text {
     left: var(--gutter);
+    --t-m: min(13px, calc((100vw - 2 * var(--gutter)) / 28)); /* .title-caps sets the size from it */
   }
 
   /* small enough to stay on the stone whichever way it has turned */
@@ -284,5 +312,31 @@
     grid-area: top;
     justify-self: start;
     text-align: left;
+  }
+}
+/* phones turned sideways: the stage is the screen, the stone moves right of the statement */
+@media (min-width: 641px) and (max-height: 500px) and (orientation: landscape) {
+  .stage {
+    min-height: 0;
+  }
+  .end {
+    --unit: 19svh;
+    --stone-y: 40%;
+  }
+  .stone {
+    left: 74%;
+  }
+}
+/* touch: larger, invisible hit areas for the small footer links */
+@media (pointer: coarse) {
+  .info a,
+  .topBtn {
+    position: relative;
+  }
+  .info a::after,
+  .topBtn::after {
+    content: "";
+    position: absolute;
+    inset: -3px -8px;
   }
 }

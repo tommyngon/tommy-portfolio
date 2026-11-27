@@ -104,10 +104,92 @@
   top: calc(3 * 1.35em);
 }
 
+/* the links are small type: a taller tap area on touch-sized screens, without moving the lines */
+@media (max-width: 1024px) {
+  .footer a {
+    position: relative;
+  }
+  .footer a::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
+}
+
+/* Tablets: the desktop composition (portrait strip on the left half, text on the right, footer row
+   below) but in flow instead of hung from fixed offsets, so the type column is a real half-page
+   wide, the name sits above the bio instead of beside it, and nothing can run into the footer. */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .page {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      "photo label"
+      "photo body"
+      "photo ."
+      "footer footer";
+    padding-bottom: calc(var(--gutter) * 3);
+  }
+  .photo {
+    grid-area: photo;
+    position: relative;
+    width: auto;
+    height: auto;
+    min-height: 100svh;
+  }
+  .label,
+  .body {
+    position: static;
+    margin: 0 var(--gutter);
+  }
+  .label {
+    grid-area: label;
+    margin-top: 40svh;
+  }
+  .body {
+    grid-area: body;
+    margin-top: var(--gutter);
+  }
+  /* two columns under the portrait and the text, on the same split as above */
+  .footer {
+    grid-area: footer;
+    position: static;
+    margin-top: calc(var(--gutter) * 3);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    row-gap: calc(var(--gutter) * 2);
+  }
+  .footer p,
+  .footer .ident {
+    position: static;
+    margin: 0 var(--gutter);
+  }
+  .ident {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .place {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .links {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .footer .credit {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+/* Phones: one column, everything on the gutter */
 @media (max-width: 640px) {
   .page {
     min-height: 0;
-    padding: var(--header-h) var(--gutter) calc(var(--gutter) * 2);
+    padding: var(--header-h) var(--gutter) calc(var(--gutter) * 3);
   }
   .photo,
   .label,

@@ -38,16 +38,34 @@
   font-size: var(--t-body);
   line-height: 1.5;
   min-height: 100svh;
+  /* no grey flash over links and sheets on tap; focus-visible outlines still show for keyboards */
+  -webkit-tap-highlight-color: transparent;
 }
+/* Tablets (portrait iPads, small laptop windows): the desktop grid, but the image column takes
+   half the width and the type holds the size it has on a 1440 screen instead of shrinking. */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .studio {
+    --t-xs: 11px;
+    --t-s: 12px;
+    --t-m: 14px;
+    --gutter: 24px;
+    --header-h: 68px;
+    --column-w: 50vw;
+    --column-gap: 14vw;
+  }
+}
+/* Phones: one centred column, type floored at sizes that stay legible at arm's length. */
 @media (max-width: 640px) {
   .studio {
+    --t-xs: 11px;
+    --t-s: 12px;
     --t-m: 13px;
     --t-body: 15px;
     --t-l: 20px;
     --gutter: 16px;
     --header-h: 56px;
-    --column-w: 70vw;
-    --column-gap: 24vw;
+    --column-w: 72vw;
+    --column-gap: 20vw;
   }
 }
 /* the two recurring text styles */

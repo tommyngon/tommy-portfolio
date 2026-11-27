@@ -6,7 +6,7 @@ import type { LiveKind } from "@/lib/work";
 import type { SeamRenderer } from "./gl/seam";
 import css from "./SeamColumn.module.css";
 
-export type SeamItem = { src: string; alt: string; href: string; caption?: string; live?: LiveKind; mark?: string; trip?: string };
+export type SeamItem = { src: string; alt: string; href?: string; caption?: string; live?: LiveKind; mark?: string; trip?: string };
 
 export default function SeamColumn({ items, className }: { items: SeamItem[]; className?: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -100,19 +100,29 @@ export default function SeamColumn({ items, className }: { items: SeamItem[]; cl
   return (
     <div ref={rootRef} className={`${css.column} ${className ?? ""}`}>
       <canvas ref={canvasRef} aria-hidden="true" className={css.canvas} />
-      {items.map((it, i) => (
-        <Link key={it.src} href={it.href} data-seam data-index={i} className={css.item}>
+      {items.map((it, i) => {
+        const img = (
           <Image
             src={it.src}
             alt={it.alt}
             fill
             loading={i === 0 ? "eager" : undefined}
             fetchPriority={i === 0 ? "high" : undefined}
-            sizes="(max-width: 640px) 70vw, 32vw"
+            sizes="(max-width: 640px) 72vw, (max-width: 1024px) 50vw, 32vw"
             className={css.img}
           />
-        </Link>
-      ))}
+        );
+        // a sheet without an href is shown but leads nowhere (yet)
+        return it.href ? (
+          <Link key={it.src} href={it.href} data-seam data-index={i} className={css.item}>
+            {img}
+          </Link>
+        ) : (
+          <div key={it.src} data-seam data-index={i} className={css.item}>
+            {img}
+          </div>
+        );
+      })}
       <p className={`${css.caption} ui-caps`} aria-hidden="true" data-on={current !== null && items[current]?.caption ? "" : undefined}>
         {items[label]?.caption}
       </p>

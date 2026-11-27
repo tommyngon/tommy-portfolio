@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
     }));
     if (landingOnly) return hidden;
     return [
+      // the clothing catalogue is not shown yet: /uniform lands on the project page instead.
+      // Temporary (307); drop this line to bring the page back.
+      { source: "/uniform", destination: "/work/artefakt-archive", permanent: false },
       { source: "/work/som", destination: "/work/artefakt-archive", permanent: true },
       { source: "/work/tomatosharp", destination: "/work/tomatosharp-academy", permanent: true },
     ];

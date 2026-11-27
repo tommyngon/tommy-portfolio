@@ -143,9 +143,16 @@
   object-fit: cover;
   backface-visibility: hidden;
 }
+/* touch-sized screens: the cards stay a readable share of the width, and the column still fits
+   under the top 18% of the shorter side (svh, so a collapsing browser bar does not resize them) */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .thumb {
+    width: min(10vw, 8.4svh);
+  }
+}
 @media (max-width: 640px) {
   .thumb {
-    width: min(13vw, 8.4vh);
+    width: min(13vw, 8.4svh);
   }
 }
 .skipIntro,
@@ -173,6 +180,22 @@
 @media (min-width: 641px) {
   .soundPrompt {
     display: block;
+  }
+}
+/* the skip button sits where the header's right-hand label will land, on the same type line,
+   with a bigger tap area (padding grows, the offsets give it back so the text does not move) */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .skipIntro {
+    top: 6px;
+    right: calc(var(--gutter) - 10px);
+    padding: 10px;
+  }
+}
+@media (max-width: 640px) {
+  .skipIntro {
+    top: 0;
+    right: calc(var(--gutter) - 10px);
+    padding: 10px;
   }
 }
 
@@ -404,10 +427,54 @@
   justify-self: center;
   margin-top: max(10px, 1vw);
 }
+/* Touch-sized screens. Inputs are 16px, the size below which iOS zooms the page on focus; the
+   small links and buttons keep their look but get a taller tap area (padding out, margin back). */
+@media (max-width: 1024px) {
+  .linksRow {
+    margin-bottom: var(--panel-pad);
+  }
+  .linksRow > * {
+    padding: 8px 0;
+    margin: -8px 0;
+  }
+  .panelTop {
+    margin-bottom: calc(var(--panel-pad) * 0.6);
+  }
+  .close {
+    padding: 10px;
+    margin: -10px;
+  }
+  .form {
+    gap: calc(var(--gutter) * 0.75);
+  }
+  .form input,
+  .form textarea {
+    font-size: 16px;
+  }
+  /* ten lines when there is room, fewer on a short screen so the send button stays in reach */
+  .form textarea {
+    height: min(calc(10 * 1.4em + 18px), 28svh);
+  }
+  .send {
+    padding: 12px 28px;
+    margin: -2px 0 -12px;
+  }
+}
+/* tablets: a sheet about as wide as the text column, not the desktop's 42vw sliver */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .panel {
+    --panel-pad: calc(var(--gutter) * 1.5);
+    width: min(60vw, 520px);
+    padding: var(--panel-pad);
+    padding-bottom: calc(var(--panel-pad) + env(safe-area-inset-bottom, 0px));
+  }
+}
 @media (max-width: 640px) {
   .panel {
+    --panel-pad: calc(var(--gutter) * 1.25);
     width: calc(100vw - 2 * var(--gutter));
-    padding: 20px;
+    padding: var(--panel-pad);
+    padding-bottom: calc(var(--panel-pad) + env(safe-area-inset-bottom, 0px));
   }
 }
 /* touch screens: the 2px blur under the dark veil is all but invisible there, yet it re-filters
@@ -448,5 +515,21 @@
 @media (prefers-reduced-motion: reduce) {
   .preloader {
     display: none;
+  }
+}
+/* touch: the small corner labels get a larger, invisible hit area (stacked ones split the gap) */
+@media (pointer: coarse) {
+  /* zero specificity: labels that are already placed (absolute) stay where they are */
+  :where(.header a, .header button) {
+    position: relative;
+  }
+  .header a::after,
+  .header button::after {
+    content: "";
+    position: absolute;
+    inset: -4px -12px;
+  }
+  .logo::after {
+    inset: -12px !important;
   }
 }

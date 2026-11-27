@@ -150,7 +150,12 @@ export default function HoverText({
       aria-label={en}
       role={as === "span" ? "text" : undefined}
     >
-      <span aria-hidden="true">
+      {/* phones and tablets have no pointer to flip letters with: they get the plain words,
+          which wrap anywhere a space allows (the letter cells only break between segments) */}
+      <span className={styles.plain} aria-hidden="true">
+        {en}
+      </span>
+      <span className={styles.cells} aria-hidden="true">
         {segs.map((s, i) => (
           <span key={i}>
             {i > 0 ? " " : null}

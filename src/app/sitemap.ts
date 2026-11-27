@@ -15,7 +15,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/", 1),
     page("/work", 0.9),
     ...PROJECTS.map((p) => page(`/work/${p.slug}`, 0.8)),
-    page("/uniform", 0.7),
     page("/about", 0.6),
   ];
 }

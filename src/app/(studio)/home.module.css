@@ -3,6 +3,9 @@
    index at the end of the collection passes behind it. On the last screen (StoneEnd) it
    grows and settles across the bottom, under place and contact. */
 .home {
+  /* the name grows past the page's edge on the last screen (its box scales, its letters fit):
+     never let that widen the page */
+  overflow-x: clip;
   --u: calc(100vw / 1470);
   --red: #bd1e1e;
   /* the room under the name: the statement on the first screen */

@@ -63,7 +63,36 @@
   pointer-events: auto;
   white-space: nowrap;
 }
+/* Touch-sized screens: HOME / ABOUT / CONTACT spread across the text side of the page, ABOUT centred
+   between the other two. Percentages, not --step: the six-column grid is far too tight below 1024. */
+@media (max-width: 1024px) {
+  .here {
+    transform: translateX(-50%);
+    text-align: center;
+  }
+  :global(html[data-intro="running"]) .here {
+    transform: translateX(-50%) translateY(-260%);
+  }
+}
+/* tablets: over the right half, in line with the text column (the portrait holds the left half) */
+@media (min-width: 641px) and (max-width: 1024px) {
+  /* the text scrolls up under the labels on a short tablet: paper behind the right half only,
+     so the portrait on the left still runs to the top edge */
+  .bar:has(> .here) {
+    background: linear-gradient(to right, transparent 50%, var(--c-paper) 50%);
+  }
+  .home {
+    left: calc(50% + var(--gutter));
+  }
+  .here {
+    left: 75%;
+  }
+}
 @media (max-width: 640px) {
+  /* the portrait runs under the bar on a phone: a paper bar keeps the three labels readable over it */
+  .bar:has(> .here) {
+    background: var(--c-paper);
+  }
   .home,
   .here,
   .contact {
@@ -74,11 +103,6 @@
   }
   .here {
     left: 50%;
-    transform: translateX(-50%);
-    text-align: center;
-  }
-  :global(html[data-intro="running"]) .here {
-    transform: translateX(-50%) translateY(-260%);
   }
 }
 /* buttons in the home header bar take the bar's mono type without moving anywhere */

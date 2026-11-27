@@ -424,9 +424,15 @@ export class SeamRenderer {
   };
 
   private resize = () => {
+    const w = window.innerWidth, h = window.innerHeight;
     this.dpr = Math.min(window.devicePixelRatio || 1, this.hand ? HANDHELD_DPR : 2);
-    this.canvas.width = Math.round(window.innerWidth * this.dpr);
-    this.canvas.height = Math.round(window.innerHeight * this.dpr);
+    this.canvas.width = Math.round(w * this.dpr);
+    this.canvas.height = Math.round(h * this.dpr);
+    // the box is the same innerWidth x innerHeight the sheets are mapped into: on phones 100vh
+    // is the height with the browser bars hidden, so a 100vh canvas would stretch every sheet
+    // and draw it off its place while the bars are showing
+    this.canvas.style.width = `${w}px`;
+    this.canvas.style.height = `${h}px`;
   };
 
   private frame = (now: number) => {

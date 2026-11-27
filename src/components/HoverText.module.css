@@ -58,6 +58,19 @@
 .cell:not([data-flipped]) .no {
   transition-duration: 700ms, 520ms, 700ms;
 }
+/* the plain words stand in for the letter cells where nothing can hover (touch screens) and
+   on narrow screens, where a long segment could not wrap */
+.plain {
+  display: none;
+}
+@media (hover: none), (max-width: 640px) {
+  .plain {
+    display: inline;
+  }
+  .cells {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .en,
   .no,

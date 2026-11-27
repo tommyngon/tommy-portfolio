@@ -66,6 +66,18 @@
 .labelBottom {
   bottom: 14px;
 }
+/* tablets: the two corner labels take the type scale and the top line of the header bar */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .labels {
+    font-size: var(--t-xs);
+  }
+  .labelTop {
+    top: 18px;
+  }
+  .labelBottom {
+    bottom: 18px;
+  }
+}
 @media (max-width: 640px) {
   .labels {
     display: none;

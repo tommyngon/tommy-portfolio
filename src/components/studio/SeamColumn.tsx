@@ -99,7 +99,10 @@ export default function SeamColumn({ items, className }: { items: SeamItem[]; cl
 
   return (
     <div ref={rootRef} className={`${css.column} ${className ?? ""}`}>
-      <canvas ref={canvasRef} aria-hidden="true" className={css.canvas} />
+      {/* the GL canvas moves with the page (see gl/seam.ts); this box clips it to the column's band */}
+      <div className={css.glClip} aria-hidden="true">
+        <canvas ref={canvasRef} className={css.canvas} />
+      </div>
       {items.map((it, i) => {
         const img = (
           <Image

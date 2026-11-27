@@ -1,5 +1,6 @@
 /* The image column: one object per row, cropped to 4:5, a quiet gap between. */
 .column {
+  position: relative; /* holds the canvas's clip box */
   width: var(--column-w);
   margin: 0 auto;
   display: flex;
@@ -19,14 +20,26 @@
 .img {
   object-fit: cover;
 }
-.canvas {
-  display: none;
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
+/* The canvas is part of the page, not fixed to the screen: it scrolls with the sheets and is
+   put back over the screen on every frame it draws (gl/seam.ts). This box spans the page's
+   width (set from script) and the column's height, plus a little for the bend, and clips the
+   canvas there so it never makes the page any taller or wider. */
+.glClip {
+  position: absolute;
+  top: -48px;
+  bottom: -48px;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
   pointer-events: none;
   z-index: 1;
+}
+.canvas {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
 }
 .caption {
   position: fixed;

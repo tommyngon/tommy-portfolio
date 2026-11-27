@@ -115,6 +115,13 @@
   right: var(--gutter);
   bottom: var(--gutter);
 }
+/* the next project's sheet, shown over "Next project" on phones and tablets only */
+.nextSheet {
+  display: none;
+}
+.nextImg {
+  object-fit: cover;
+}
 
 /* tablets: title, specs and summary line up with the (wider) column instead of the desktop grid */
 @media (min-width: 641px) and (max-width: 1024px) {
@@ -131,6 +138,18 @@
   }
   .meta {
     width: calc(100% - 2 * var(--gutter) - 12em);
+  }
+  /* the tall end screen gets the next project's sheet bottom-right, over its label */
+  .next {
+    text-align: right;
+  }
+  .nextSheet {
+    display: block;
+    position: relative;
+    width: 30vw;
+    aspect-ratio: 4 / 5;
+    margin: 0 0 12px auto;
+    overflow: hidden;
   }
 }
 @media (max-width: 640px) {
@@ -165,6 +184,14 @@
     position: relative; /* in the flow, but the anchor for its touch hit area */
     right: auto;
     bottom: auto;
+  }
+  .nextSheet {
+    display: block;
+    position: relative;
+    width: 46vw;
+    aspect-ratio: 4 / 5;
+    margin-bottom: 12px;
+    overflow: hidden;
   }
 }
 @media (prefers-reduced-motion: reduce) {

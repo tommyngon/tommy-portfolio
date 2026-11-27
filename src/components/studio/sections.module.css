@@ -137,6 +137,15 @@
 .selected a:hover,
 .selected a:focus-visible { text-decoration: underline; outline: none; }
 
+/* phones and tablets: the index passes in front of the home page's pinned name (like the
+   caption and the sheets), so the red name never covers a project's name or takes its tap */
+@media (max-width: 1024px) {
+  .page[data-under-name] .index {
+    z-index: 2;
+    /* a paper halo: invisible on paper, it lifts the names off the red where they cross it */
+    text-shadow: 0 0 3px var(--c-paper), 0 0 6px var(--c-paper), 0 0 10px var(--c-paper);
+  }
+}
 /* touch has no hover to turn a name ink, so the index reads as ink from the start */
 @media (hover: none) {
   .index a { color: var(--c-ink); }
@@ -175,7 +184,9 @@
   .end { height: auto; padding: 14svh var(--gutter) 10svh; }
   /* one name per line, each a comfortable tap target */
   .index {
-    position: static;
+    position: relative;
+    top: auto; /* the desktop placement offsets would shift it in the flow */
+    left: auto;
     width: auto;
     flex-direction: column;
     gap: 0;

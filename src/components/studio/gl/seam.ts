@@ -25,7 +25,9 @@ const GRID = 32;
 const VERT = `#version 300 es
 in vec2 a_uv;
 uniform vec4 u_rect;   // left, top, width, height (css px)
-uniform vec2 u_vp;     // viewport css px
+uniform vec2 u_vp;     // viewport css px (the bend is laid out on the viewport)
+uniform vec2 u_cv;     // the canvas box, css px: the viewport's width, its height plus a margin above and below
+uniform float u_ov;    // that margin: how far the canvas reaches above the viewport's top, css px
 uniform float u_amt;   // signed scroll velocity, -1..1 (smoothed)
 uniform vec4 u_crop;   // uv scale (xy) and offset (zw) for object-fit: cover
 uniform float u_seed;  // per-image phase, so no two sheets bend alike
@@ -70,7 +72,7 @@ void main() {
   float f = 1600.0 / (1600.0 - z);
   p.x = u_vp.x * 0.5 + (p.x - u_vp.x * 0.5) * f;
 
-  vec2 ndc = p / u_vp * 2.0 - 1.0;
+  vec2 ndc = vec2(p.x, p.y + u_ov) / u_cv * 2.0 - 1.0;
   gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);
   v_uv = a_uv * u_crop.xy + u_crop.zw;
   v_q = a_uv;
@@ -179,6 +181,16 @@ export class SeamRenderer {
   private hand = handheld(); // phones: dpr 1.5 without MSAA, and a still column drawn at 30 fps
   private lastDraw = 0;
   private lastDrawY = NaN;
+  // The canvas is not fixed to the screen: it lives in the page (in a clip box around the
+  // column) and is moved to the viewport on every frame it draws. Native scrolling on a phone
+  // runs ahead of script, and a fixed canvas would show each sheet where the page was a frame
+  // or two ago, trailing the finger. Moving with the page, the sheets drawn on it stay on their
+  // places whenever the picture is late; the margin above and below covers the few px the page
+  // can run ahead before the next draw.
+  private clip: HTMLElement | null;
+  private ov = 0; // the margin, css px
+  private cw = 1; // the canvas box, css px
+  private ch = 1;
 
   static create(canvas: HTMLCanvasElement) {
     const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: !handheld() });
@@ -193,6 +205,7 @@ export class SeamRenderer {
   private constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
     this.gl = gl;
     this.canvas = canvas;
+    this.clip = canvas.parentElement;
     const prog = gl.createProgram()!;
     gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VERT));
     gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, FRAG));
@@ -200,7 +213,7 @@ export class SeamRenderer {
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("link");
     this.prog = prog;
-    for (const n of ["u_rect", "u_vp", "u_amt", "u_tex", "u_mark", "u_fade", "u_crop", "u_seed", "u_time", "u_lift", "u_feather", "u_trip", "u_ph"]) this.loc[n] = gl.getUniformLocation(prog, n);
+    for (const n of ["u_rect", "u_vp", "u_cv", "u_ov", "u_amt", "u_tex", "u_mark", "u_fade", "u_crop", "u_seed", "u_time", "u_lift", "u_feather", "u_trip", "u_ph"]) this.loc[n] = gl.getUniformLocation(prog, n);
 
     const n = GRID + 1;
     const uv = new Float32Array(n * n * 2);
@@ -424,15 +437,25 @@ export class SeamRenderer {
   };
 
   private resize = () => {
-    const w = window.innerWidth, h = window.innerHeight;
+    // innerHeight, not 100vh: on phones 100vh is the height with the browser bars hidden, and
+    // the sheets are mapped into the screen as it is. The width is the page's own (it stops at
+    // the scrollbar's gutter), so the canvas never makes the page scroll sideways.
+    const vh = window.innerHeight;
+    const w = Math.floor(document.body.getBoundingClientRect().width) || window.innerWidth;
+    this.ov = Math.round(vh * (this.hand ? 0.2 : 0.1)); // a phone's fling runs further ahead
+    this.cw = w;
+    this.ch = vh + 2 * this.ov;
     this.dpr = Math.min(window.devicePixelRatio || 1, this.hand ? HANDHELD_DPR : 2);
     this.canvas.width = Math.round(w * this.dpr);
-    this.canvas.height = Math.round(h * this.dpr);
-    // the box is the same innerWidth x innerHeight the sheets are mapped into: on phones 100vh
-    // is the height with the browser bars hidden, so a 100vh canvas would stretch every sheet
-    // and draw it off its place while the bars are showing
+    this.canvas.height = Math.round(this.ch * this.dpr);
     this.canvas.style.width = `${w}px`;
-    this.canvas.style.height = `${h}px`;
+    this.canvas.style.height = `${this.ch}px`;
+    // the clip box spans the page's width, from the screen's left edge (the column is centred)
+    const root = this.clip?.parentElement;
+    if (this.clip && root) {
+      this.clip.style.left = `${-root.getBoundingClientRect().left}px`;
+      this.clip.style.width = `${w}px`;
+    }
   };
 
   private frame = (now: number) => {
@@ -468,9 +491,12 @@ export class SeamRenderer {
     });
     const hasWork = inView.some(Boolean);
     if (!hasWork && !this.drew) return;
+    // read with the sheets, in the same frame: the canvas goes where the screen is in this read
+    const box = this.clip?.getBoundingClientRect();
     this.drew = hasWork;
     this.lastDraw = now;
     this.lastDrawY = y;
+    if (box) this.canvas.style.transform = `translate3d(${(-box.left).toFixed(1)}px, ${(-box.top - this.ov).toFixed(1)}px, 0)`;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -480,6 +506,8 @@ export class SeamRenderer {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform2f(this.loc.u_vp, vw, vh);
+    gl.uniform2f(this.loc.u_cv, this.cw, this.ch);
+    gl.uniform1f(this.loc.u_ov, this.ov);
     gl.uniform1f(this.loc.u_amt, this.amt);
     gl.uniform1f(this.loc.u_time, now / 1000);
     gl.uniform1i(this.loc.u_tex, 0);

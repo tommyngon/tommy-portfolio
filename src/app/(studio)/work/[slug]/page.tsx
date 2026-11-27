@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import HoverText from "@/components/HoverText";
@@ -120,6 +121,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </>
         )}
         <Link href={`/work/${next.slug}`} className={`ui-caps ${styles.next}`}>
+          {/* phones and tablets: the next project's sheet over the label (hidden on desktop) */}
+          {next.cover ? (
+            <span className={styles.nextSheet} aria-hidden="true">
+              <Image src={next.cover.src} alt="" fill sizes="(max-width: 640px) 46vw, 30vw" className={styles.nextImg} />
+            </span>
+          ) : null}
           <T en="Next project →" />
         </Link>
       </div>

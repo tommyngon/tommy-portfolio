@@ -9,7 +9,7 @@ import type { LiveSource } from "./seam";
 
 export function createLiveSource(kind: LiveKind): LiveSource | null {
   if (kind === "orb") return OrbSource.create(512, 640);
-  if (kind === "husk") return HuskSource.create(800, 1000);
+  if (kind === "husk") return HuskSource.create(1040, 1300);
   if (kind === "kylian") return KylianSource.create();
   return kind === "keys" ? KeysSource.create(800, 1000) : DialSource.create(800, 1000);
 }

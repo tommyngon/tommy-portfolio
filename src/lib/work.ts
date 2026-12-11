@@ -84,12 +84,12 @@ export const PROJECTS: Project[] = [
     summary: "A strength-training logger: pick a body part, roll the dials, log the set, and follow your progress over time.",
     specs: [
       { label: "Started", value: "2026" },
-      { label: "Status", value: "Ongoing" },
-      { label: "Built with", value: "React and TypeScript, installable as an app" },
+      { label: "Status", value: "On the App Store" },
+      { label: "Built with", value: "React, TypeScript, Capacitor (iOS), Supabase and Postgres" },
       { label: "Type", value: "Training logger" },
     ],
-    outcome: "staerk.vercel.app",
-    link: { label: "Visit the site", href: "https://staerk.vercel.app" },
+    outcome: "On the App Store",
+    link: { label: "View on the App Store", href: "https://apps.apple.com/no/app/staerk-strength-tracker/id6844620021" },
     cover: { src: "/work/staerk-dial-sheet.webp", alt: "Staerk: the wordmark in white inside the app's tick dial, on black", live: "dial", mark: "/work/staerk-mark.webp" },
     images: [
       { src: "/work/staerk-1.webp", alt: "Staerk: opening screen with the wordmark on silver foil" },
@@ -147,18 +147,26 @@ export const PROJECTS: Project[] = [
   {
     slug: "huskelappen",
     title: "Huskelappen",
-    summary: "An application.",
+    summary: "Gift cards, coupons and receipts in one place, with AI that reads the receipts and reminders before anything runs out.",
     specs: [
-      { label: "Type", value: "Application" },
-      { label: "Status", value: "Deploying soon" },
+      { label: "Started", value: "2025" },
+      { label: "Status", value: "On the App Store" },
+      { label: "Built with", value: "React, TypeScript, Capacitor (iOS), Supabase, Postgres and Edge Functions" },
+      { label: "Type", value: "iPhone app" },
     ],
-    outcome: "More soon.",
+    outcome: "On the App Store",
+    link: { label: "View on the App Store", href: "https://apps.apple.com/no/app/huskelappen/id6844199183" },
     cover: {
       src: "/work/huskelappen-sheet.webp",
-      alt: "Huskelappen: the app's four translucent diamonds above the name, on light blue",
+      alt: "Huskelappen: the app icon, four translucent glass diamonds on a white tile, above the name, on warm paper",
       live: "husk",
       mark: "/work/huskelappen-mark.webp",
     },
+    images: [
+      { src: "/work/huskelappen-1.webp", alt: "Huskelappen: the gift card wallet, and a receipt read by AI" },
+      { src: "/work/huskelappen-2.webp", alt: "Huskelappen: reminders before a deadline, and the value still to use" },
+      { src: "/work/huskelappen-3.webp", alt: "Huskelappen: search, and return and exchange deadlines" },
+    ],
   },
 ];
 

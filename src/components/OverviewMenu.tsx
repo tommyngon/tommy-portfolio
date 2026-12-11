@@ -41,7 +41,7 @@ const ITEMS = [
   {
     n: "7",
     label: "/huskelappen",
-    kind: "(application)",
+    kind: "(iphone app)",
     href: "/work/huskelappen",
   },
 ];

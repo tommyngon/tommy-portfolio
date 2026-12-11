@@ -7,15 +7,30 @@
 // and turns it a hair towards the pointer; the rest hold their places. Every move is a
 // damped spring, so a hand-off from card to card never jumps in place or speed. The
 // wordmark is the sheet's `mark` layer.
+//
+// The stage is the App Store's: the mark fills a white iOS app icon (a continuous-corner
+// squircle with a soft studio shadow) standing on the app's warm paper, in front of a pale
+// periwinkle disc, as on the app's own store screenshots. The stage is painted once; each
+// frame only lays the glass over it.
 import { HANDHELD_SCALE, handheld } from "./handheld";
 import type { LiveSource } from "./seam";
 
-const SHEET_W = 1200;
-const BG = "#cedcf5"; // the app's light blue
+// The sheet is 1200 x 1500 (VIEW units). The glass is drawn ZOOM times its first size: in
+// its own units the sheet is SHEET_W wide, and every logo measure below is in those units.
+const VIEW = 1200;
+const ZOOM = 2.55;
+const SHEET_W = VIEW / ZOOM;
 
-// Sheet units (the still is 1200 x 1500). The logo's silhouette at rest is centred here.
-const LOGO_X = 600;
-const LOGO_Y = 681;
+// The stage, in VIEW units
+const PAPER = "#e4e2d7"; // the app's warm paper, a step deeper than the portfolio's own so the sheet keeps its edge
+const ICON_X = 600; // the icon's centre
+const ICON_Y = 620;
+const ICON = 560; // its side
+const DISC_R = 455;
+
+// The logo's silhouette at rest is centred in the icon.
+const LOGO_X = SHEET_W / 2;
+const LOGO_Y = (ICON_Y + 6) / ZOOM;
 
 // Pinhole camera: a point (X, Y, Z) lands at (EYE_X + F X / Z, EYE_Y + F Y / Z), so depth
 // Z = F is life size. The eye is level with the cards' top corners, which therefore stay on
@@ -303,7 +318,10 @@ export class HuskSource implements LiveSource {
     sheen.addColorStop(1, "rgba(40, 20, 90, 0.04)");
     this.sheen = sheen;
     this.shadow = this.makeShadow();
+    this.stage = paintStage(canvas.width, canvas.height);
   }
+
+  private stage: HTMLCanvasElement | null;
 
   static create(width = 800, height = 1000): HuskSource | null {
     if (typeof document === "undefined") return null;
@@ -414,8 +432,11 @@ export class HuskSource implements LiveSource {
     const k = canvas.width / SHEET_W;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
-    ctx.fillStyle = BG;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (this.stage) ctx.drawImage(this.stage, 0, 0);
+    else {
+      ctx.fillStyle = PAPER;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
 
     const { s, x, y, r } = this;
     const z = [0, 0, 0, 0];
@@ -510,8 +531,81 @@ export class HuskSource implements LiveSource {
     this.disposed = true;
     if (this.shadow) this.shadow.width = this.shadow.height = 1;
     if (this.glass) this.glass.canvas.width = this.glass.canvas.height = 1;
+    if (this.stage) this.stage.width = this.stage.height = 1;
     this.shadow = null;
     this.glass = null;
+    this.stage = null;
     this.canvas.width = this.canvas.height = 1;
   }
+}
+
+// A continuous-corner square (the iOS icon shape, a superellipse of degree 5) of side `size`
+// centred on (cx, cy).
+function squircle(g: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
+  const a = size / 2, n = 5, steps = 160;
+  g.beginPath();
+  for (let i = 0; i < steps; i++) {
+    const t = (i / steps) * Math.PI * 2;
+    const c = Math.cos(t), sn = Math.sin(t);
+    const x = cx + a * Math.sign(c) * Math.abs(c) ** (2 / n);
+    const y = cy + a * Math.sign(sn) * Math.abs(sn) ** (2 / n);
+    if (i === 0) g.moveTo(x, y);
+    else g.lineTo(x, y);
+  }
+  g.closePath();
+}
+
+// The paper, the disc and the empty icon, painted once at the canvas's size.
+function paintStage(w: number, h: number): HTMLCanvasElement | null {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d");
+  if (!g) return null;
+  const k = w / VIEW;
+  g.scale(k, k);
+
+  // the paper, lit a touch from above
+  g.fillStyle = PAPER;
+  g.fillRect(0, 0, VIEW, (h / k));
+  const light = g.createLinearGradient(0, 0, 0, h / k);
+  light.addColorStop(0, "rgba(255, 255, 255, 0.18)");
+  light.addColorStop(1, "rgba(255, 255, 255, 0)");
+  g.fillStyle = light;
+  g.fillRect(0, 0, VIEW, h / k);
+
+  // the disc behind the icon, the app's periwinkle (#9ab9fc), as on its store screenshots: clear edged, softly shaded
+  const disc = g.createRadialGradient(ICON_X, ICON_Y - DISC_R * 0.35, 0, ICON_X, ICON_Y, DISC_R);
+  disc.addColorStop(0, "rgba(154, 185, 252, 0.22)");
+  disc.addColorStop(1, "rgba(154, 185, 252, 0.42)");
+  g.beginPath();
+  g.arc(ICON_X, ICON_Y, DISC_R, 0, Math.PI * 2);
+  g.fillStyle = disc;
+  g.fill();
+
+  // the icon: a wide soft shadow under it, a close one at its foot, then the white face
+  g.save();
+  squircle(g, ICON_X, ICON_Y, ICON);
+  g.fillStyle = "#fff";
+  g.shadowColor = "rgba(38, 44, 92, 0.16)";
+  g.shadowBlur = 90 * k;
+  g.shadowOffsetY = 46 * k;
+  g.fill();
+  g.shadowColor = "rgba(38, 44, 92, 0.12)";
+  g.shadowBlur = 16 * k;
+  g.shadowOffsetY = 6 * k;
+  g.fill();
+  g.restore();
+
+  // the face: white, the faintest fall of light from the top, and a hairline rim
+  squircle(g, ICON_X, ICON_Y, ICON);
+  const face = g.createLinearGradient(0, ICON_Y - ICON / 2, 0, ICON_Y + ICON / 2);
+  face.addColorStop(0, "#ffffff");
+  face.addColorStop(1, "#f6f6f3");
+  g.fillStyle = face;
+  g.fill();
+  g.lineWidth = 1.5;
+  g.strokeStyle = "rgba(20, 20, 40, 0.06)";
+  g.stroke();
+  return c;
 }

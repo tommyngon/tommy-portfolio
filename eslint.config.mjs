@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // the kylian.football scene engine, bundled and minified from its own repo
+    "src/components/studio/gl/kylian/scene.js",
   ]),
 ]);
 

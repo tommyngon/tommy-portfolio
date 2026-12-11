@@ -2,7 +2,7 @@
 // images live in /public/work/ (prepared by the asset step).
 
 export type WorkImage = { src: string; alt: string };
-export type LiveKind = "orb" | "keys" | "dial" | "husk";
+export type LiveKind = "orb" | "keys" | "dial" | "husk" | "kylian";
 
 export type Project = {
   slug: string;
@@ -109,7 +109,12 @@ export const PROJECTS: Project[] = [
     ],
     outcome: "kylian-football.vercel.app",
     link: { label: "Play the game", href: "https://kylian-football.vercel.app/" },
-    cover: { src: "/work/kylian-sheet.webp", alt: "kylian.football: the pixel wordmark on a mown pitch under a golden-hour stadium, a footballer on the centre circle" },
+    cover: {
+      src: "/work/kylian-sheet.webp",
+      alt: "kylian.football: the pixel wordmark on a mown pitch under a golden-hour stadium, a footballer doing keepy-uppies on the centre circle",
+      live: "kylian",
+      mark: "/work/kylian-mark.webp",
+    },
     images: [
       { src: "/work/kylian-1.webp", alt: "kylian.football: front page with the stadium at sunset and today's Deep Drive" },
       { src: "/work/kylian-2.webp", alt: "kylian.football: a Deep Drive prompt, the player waiting on the centre circle" },

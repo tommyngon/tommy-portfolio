@@ -28,10 +28,10 @@ export default function Collection({ footer = true }: { footer?: boolean }) {
           <Scramble text="Trondheim, Norway, since 2024" no="Trondheim, Norge, siden 2024" delay={160} />
         </span>
         <span className={`${styles.heroRow} ${styles.tab2}`}>
-          <Scramble text="QBIKK, Tomatosharp," delay={240} />
+          <Scramble text="QBIKK, Tomatosharp, Stackwise," delay={240} />
         </span>
         <span className={`${styles.heroRow} ${styles.tab2}`}>
-          <Scramble text="Stackwise, Staerk," delay={300} />
+          <Scramble text="Staerk, kylian.football," delay={300} />
         </span>
         <span className={`${styles.heroRow} ${styles.tab2}`}>
           <Scramble text="artefakt archive, Huskelappen" delay={360} />
@@ -40,7 +40,7 @@ export default function Collection({ footer = true }: { footer?: boolean }) {
           <Scramble text="Please explore my headspace" no="Utforsk gjerne tankene mine" delay={440} />
         </span>
       </div>
-      <p className="sr-only">My projects — the same attention. Trondheim, Norway, since 2024. QBIKK, Tomatosharp, Stackwise, Staerk, artefakt archive, Huskelappen. Please explore my headspace.</p>
+      <p className="sr-only">My projects — the same attention. Trondheim, Norway, since 2024. QBIKK, Tomatosharp, Stackwise, Staerk, kylian.football, artefakt archive, Huskelappen. Please explore my headspace.</p>
 
       <div className={styles.spacer} />
       <div className={styles.column}>

@@ -98,6 +98,25 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
+    slug: "kylian-football",
+    title: "kylian.football",
+    summary: "A daily football trivia game where the obvious answer is a backpass: give the answer few others give, and your player runs further up the pitch.",
+    specs: [
+      { label: "Started", value: "2026" },
+      { label: "Modes", value: "A daily Deep Drive, Extra Time, themed Packs and Keepy-Uppy Party for 2-10 players" },
+      { label: "Built with", value: "Next.js and TypeScript, pixel art drawn in code on a canvas" },
+      { label: "Type", value: "Browser game" },
+    ],
+    outcome: "kylian-football.vercel.app",
+    link: { label: "Play the game", href: "https://kylian-football.vercel.app/" },
+    cover: { src: "/work/kylian-sheet.webp", alt: "kylian.football: the pixel wordmark on a mown pitch under a golden-hour stadium, a footballer on the centre circle" },
+    images: [
+      { src: "/work/kylian-1.webp", alt: "kylian.football: front page with the stadium at sunset and today's Deep Drive" },
+      { src: "/work/kylian-2.webp", alt: "kylian.football: a Deep Drive prompt, the player waiting on the centre circle" },
+      { src: "/work/kylian-3.webp", alt: "kylian.football: the Player Creator, picking a haircut for your footballer" },
+    ],
+  },
+  {
     slug: "artefakt-archive",
     title: "artefakt archive",
     summary: "Clothing drafted, cut and sewn by hand.",

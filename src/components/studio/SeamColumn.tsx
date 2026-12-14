@@ -6,7 +6,7 @@ import type { LiveKind } from "@/lib/work";
 import type { SeamRenderer } from "./gl/seam";
 import css from "./SeamColumn.module.css";
 
-export type SeamItem = { src: string; alt: string; href?: string; caption?: string; live?: LiveKind; mark?: string; trip?: string };
+export type SeamItem = { src: string; alt: string; href?: string; caption?: string; live?: LiveKind; mark?: string; trip?: string; cd?: string };
 
 export default function SeamColumn({ items, className }: { items: SeamItem[]; className?: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -60,7 +60,7 @@ export default function SeamColumn({ items, className }: { items: SeamItem[]; cl
         renderer!.add({
           el,
           wrap,
-          live: item?.live ? () => createLiveSource(item.live!) : undefined,
+          live: item?.live ? () => createLiveSource(item.live!, item.cd) : undefined,
           mark: item?.live || item?.trip ? item.mark : undefined,
           trip: item?.trip,
         });

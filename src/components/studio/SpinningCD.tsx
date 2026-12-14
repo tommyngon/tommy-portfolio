@@ -1,19 +1,13 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { cdFiles, playWhenAllowed } from "@/lib/cds";
 import css from "./SpinningCD.module.css";
 
 // One spinning CD: an 18 s render (540 frames) that loops on itself, on a transparent background.
 // Safari takes the HEVC with alpha, the other browsers the VP9 WebM with alpha. Only the poster
 // loads up front: the video is fetched a screen ahead and plays only while the disc is on screen.
-// With reduced motion it never loads and the poster stays.
-const DIR = "/work/cds";
-
-export const cdFiles = (name: string) => ({
-  hevc: `${DIR}/cd-${name}-hevc.mov`,
-  webm: `${DIR}/cd-${name}.webm`,
-  poster: `${DIR}/cd-${name}-poster.webp`,
-});
-
+// With reduced motion it never loads and the poster stays. If autoplay is refused (Safari in Low
+// Power Mode), the poster stays until the first tap, click or key on the page starts it.
 export default function SpinningCD({ name, title, className }: { name: string; title: string; className?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
@@ -60,10 +54,11 @@ export default function SpinningCD({ name, title, className }: { name: string; t
   useEffect(() => {
     const v = ref.current;
     if (!v || !attached) return;
-    if (onScreen) {
-      v.muted = true; // autoplay without a tap is only allowed muted
-      v.play().catch(() => {}); // refused (e.g. Low Power Mode): the poster stays
-    } else v.pause();
+    if (!onScreen) {
+      v.pause();
+      return;
+    }
+    return playWhenAllowed(v); // leaving the screen first stops waiting for a tap
   }, [attached, onScreen]);
 
   return (

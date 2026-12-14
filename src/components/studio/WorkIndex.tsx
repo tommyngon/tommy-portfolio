@@ -12,7 +12,7 @@ export type IndexEntry = { label: string; href: string; cover?: Project["cover"]
 // A cover's animation, laid over its still while the name is hovered. The source is created
 // on the first hover and only runs while shown. With reduced motion or without WebGL nothing
 // mounts and the still stays.
-function LivePaper({ kind, mark, on }: { kind: LiveKind; mark?: string; on: boolean }) {
+function LivePaper({ kind, cd, mark, on }: { kind: LiveKind; cd?: string; mark?: string; on: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sourceRef = useRef<LiveSource | null>(null);
 
@@ -35,7 +35,7 @@ function LivePaper({ kind, mark, on }: { kind: LiveKind; mark?: string; on: bool
       // loaded on the first hover (by then usually cached by the column), off the first page's bundle
       void import("./gl/live").then(({ createLiveSource }) => {
         if (gone || sourceRef.current) return;
-        const created = createLiveSource(kind);
+        const created = createLiveSource(kind, cd);
         if (!created) return;
         sourceRef.current = created;
         host.appendChild(created.canvas);
@@ -53,7 +53,7 @@ function LivePaper({ kind, mark, on }: { kind: LiveKind; mark?: string; on: bool
       cancelAnimationFrame(raf);
       delete host.dataset.on;
     };
-  }, [on, kind, mark]);
+  }, [on, kind, cd, mark]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -113,7 +113,7 @@ export default function WorkIndex({ entries }: { entries: IndexEntry[] }) {
         )}
         {entries.map((e, i) =>
           e.cover?.live ? (
-            <LivePaper key={`live-${e.href}`} kind={e.cover.live} mark={e.cover.mark} on={i === active} />
+            <LivePaper key={`live-${e.href}`} kind={e.cover.live} cd={e.cover.cd} mark={e.cover.mark} on={i === active} />
           ) : null,
         )}
         {active !== null && <figcaption className="sr-only">{entries[active].label}</figcaption>}

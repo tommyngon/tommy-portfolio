@@ -2,7 +2,7 @@
 // images live in /public/work/ (prepared by the asset step).
 
 export type WorkImage = { src: string; alt: string };
-export type LiveKind = "orb" | "keys" | "dial" | "husk" | "kylian";
+export type LiveKind = "orb" | "keys" | "dial" | "husk" | "kylian" | "cd";
 // a spinning CD render: files in /public/work/cds/ (cd-<name>.webm, -hevc.mov, -poster.webp)
 export type CD = { name: string; title: string };
 
@@ -19,7 +19,8 @@ export type Project = {
   // `mark` is a transparent sheet-sized layer drawn on top of the live source, in its own colour.
   // `trip` is the picture alone (no mark), which the column slowly warps and tints while the
   // mark stays put on top; the still is that picture with the mark already laid on.
-  cover?: WorkImage & { live?: LiveKind; mark?: string; trip?: string };
+  // `cd` names the CD render a `live: "cd"` sheet spins (see `cds`).
+  cover?: WorkImage & { live?: LiveKind; mark?: string; trip?: string; cd?: string };
   // spinning CDs shown on the project page in place of the cover sheet, first one first
   cds?: CD[];
 };
@@ -179,7 +180,7 @@ export const PROJECTS: Project[] = [
     summary: "DJ bonvivant.",
     specs: [{ label: "Type", value: "DJ" }],
     outcome: "DJ bonvivant",
-    cover: { src: "/work/bonvivant-sheet.webp", alt: "bonvivant: the Barbershop CD on paper" },
+    cover: { src: "/work/bonvivant-sheet.webp", alt: "bonvivant: the Barbershop CD on paper", live: "cd", cd: "06-barbershop" },
     // Barbershop leads (it is also the cover); the rest in their own order
     cds: [
       { name: "06-barbershop", title: "Barbershop" },

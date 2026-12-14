@@ -3,6 +3,8 @@
 
 export type WorkImage = { src: string; alt: string };
 export type LiveKind = "orb" | "keys" | "dial" | "husk" | "kylian";
+// a spinning CD render: files in /public/work/cds/ (cd-<name>.webm, -hevc.mov, -poster.webp)
+export type CD = { name: string; title: string };
 
 export type Project = {
   slug: string;
@@ -18,6 +20,8 @@ export type Project = {
   // `trip` is the picture alone (no mark), which the column slowly warps and tints while the
   // mark stays put on top; the still is that picture with the mark already laid on.
   cover?: WorkImage & { live?: LiveKind; mark?: string; trip?: string };
+  // spinning CDs shown on the project page in place of the cover sheet, first one first
+  cds?: CD[];
 };
 
 export const PROJECTS: Project[] = [
@@ -166,6 +170,26 @@ export const PROJECTS: Project[] = [
       { src: "/work/huskelappen-1.webp", alt: "Huskelappen: the gift card wallet, and a receipt read by AI" },
       { src: "/work/huskelappen-2.webp", alt: "Huskelappen: reminders before a deadline, and the value still to use" },
       { src: "/work/huskelappen-3.webp", alt: "Huskelappen: search, and return and exchange deadlines" },
+    ],
+  },
+  {
+    slug: "bonvivant",
+    title: "bonvivant",
+    // only the name is given ("DJ name: bonvivant"); summary, specs and outcome stay minimal
+    summary: "DJ bonvivant.",
+    specs: [{ label: "Type", value: "DJ" }],
+    outcome: "DJ bonvivant",
+    cover: { src: "/work/bonvivant-sheet.webp", alt: "bonvivant: the Barbershop CD on paper" },
+    // Barbershop leads (it is also the cover); the rest in their own order
+    cds: [
+      { name: "06-barbershop", title: "Barbershop" },
+      { name: "01-rpm-stereo", title: "RPM Stereo" },
+      { name: "02-calendar", title: "Calendar" },
+      { name: "03-red-lotus", title: "Red Lotus" },
+      { name: "04-hand-bonvivant", title: "Hand (Bonvivant)" },
+      { name: "05-lounge", title: "Lounge" },
+      { name: "07-lantern-festival", title: "Lantern Festival" },
+      { name: "08-wrestlers", title: "Wrestlers" },
     ],
   },
 ];

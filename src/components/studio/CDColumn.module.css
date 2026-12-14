@@ -1,0 +1,30 @@
+/* The CD column: the image column's width and gap (SeamColumn), one square disc per row. */
+.column {
+  position: relative; /* paints over the held title, as the sheets do */
+  width: var(--column-w);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--column-gap);
+}
+.item {
+  position: relative;
+}
+.caption {
+  position: fixed;
+  right: var(--gutter);
+  bottom: var(--gutter);
+  z-index: 2;
+  margin: 0;
+  opacity: 0;
+  transition: opacity 500ms var(--ease);
+  pointer-events: none;
+}
+.caption[data-on] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .caption {
+    transition: none;
+  }
+}

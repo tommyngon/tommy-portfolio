@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import HoverText from "@/components/HoverText";
+import CDColumn from "@/components/studio/CDColumn";
 import SeamColumn from "@/components/studio/SeamColumn";
 import { PROJECTS, getProject } from "@/lib/work";
 import styles from "./project.module.css";
@@ -96,12 +97,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </dl>
         </div>
         <div className={styles.spacer} />
-        {items.length > 0 && (
+        {/* a project with CDs shows them spinning in place of its sheet (the sheet stays on the home column) */}
+        {project.cds?.length ? (
+          <>
+            <CDColumn cds={project.cds} />
+            <div className={styles.tail} />
+          </>
+        ) : items.length > 0 ? (
           <>
             <SeamColumn items={items} />
             <div className={styles.tail} />
           </>
-        )}
+        ) : null}
       </div>
 
       <div className={styles.end}>
